@@ -1,58 +1,73 @@
 import { useState } from 'react'
 import { BoolInput } from '../components/RatingInput.jsx'
-import InkCanvas from '../components/InkCanvas.jsx'
+import TextOrInkField from '../components/TextOrInkField.jsx'
 import { TEAM_ROLE_OPTIONS } from '../lib/constants.js'
 
-const CUSTOM = '__custom__'
-
 export default function Step7RoleRemarks({ values, setField }) {
-  const isPreset = TEAM_ROLE_OPTIONS.includes(values.team_role)
-  const [mode, setMode] = useState(() => (values.team_role && !isPreset ? CUSTOM : ''))
+  const [customInput, setCustomInput] = useState('')
+  const selectedRoles = values.team_role || []
+  const customRoles = selectedRoles.filter((role) => !TEAM_ROLE_OPTIONS.includes(role))
 
-  const showCustomInput = mode === CUSTOM || (values.team_role !== '' && !isPreset)
+  const toggleRole = (role) => {
+    const next = selectedRoles.includes(role)
+      ? selectedRoles.filter((r) => r !== role)
+      : [...selectedRoles, role]
+    setField('team_role', next)
+  }
+
+  const addCustomRole = () => {
+    const trimmed = customInput.trim()
+    if (!trimmed || selectedRoles.includes(trimmed)) return
+    setField('team_role', [...selectedRoles, trimmed])
+    setCustomInput('')
+  }
 
   return (
     <div>
       <h2>Rolle im Team &amp; Bemerkungen</h2>
       <div className="field">
-        <span className="field-label">Rolle im Team</span>
-        <div className="pill-options" role="radiogroup" aria-label="Rolle im Team">
+        <span className="field-label">Rolle im Team (Mehrfachauswahl möglich)</span>
+        <div className="pill-options" role="group" aria-label="Rolle im Team">
           {TEAM_ROLE_OPTIONS.map((option) => (
             <button
               key={option}
               type="button"
               className="pill-option"
-              aria-pressed={values.team_role === option}
-              onClick={() => {
-                setMode('')
-                setField('team_role', option)
-              }}
+              aria-pressed={selectedRoles.includes(option)}
+              onClick={() => toggleRole(option)}
             >
               {option}
             </button>
           ))}
-          <button
-            type="button"
-            className="pill-option"
-            aria-pressed={showCustomInput}
-            onClick={() => {
-              setMode(CUSTOM)
-              setField('team_role', '')
-            }}
-          >
-            Andere…
-          </button>
+          {customRoles.map((role) => (
+            <button
+              key={role}
+              type="button"
+              className="pill-option"
+              aria-pressed={true}
+              onClick={() => toggleRole(role)}
+            >
+              {role} ✕
+            </button>
+          ))}
         </div>
-        {showCustomInput && (
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
           <input
             type="text"
-            style={{ marginTop: 10 }}
             placeholder="Eigene Bezeichnung"
-            autoFocus
-            value={values.team_role}
-            onChange={(e) => setField('team_role', e.target.value)}
+            value={customInput}
+            onChange={(e) => setCustomInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                addCustomRole()
+              }
+            }}
           />
-        )}
+          <button type="button" className="btn btn-secondary" onClick={addCustomRole}>
+            Hinzufügen
+          </button>
+        </div>
       </div>
 
       <BoolInput
@@ -61,14 +76,11 @@ export default function Step7RoleRemarks({ values, setField }) {
         onChange={(v) => setField('fits_team', v)}
       />
 
-      <div className="field">
-        <span className="field-label">Bemerkungen</span>
-        <InkCanvas value={values.remarks_ink} onChange={(v) => setField('remarks_ink', v)} />
-      </div>
+      <TextOrInkField
+        label="Bemerkungen"
+        value={values.remarks_ink}
+        onChange={(v) => setField('remarks_ink', v)}
+      />
     </div>
   )
-}
-
-export function isStep7Valid(values) {
-  return values.team_role.trim() !== '' && values.fits_team !== null
 }

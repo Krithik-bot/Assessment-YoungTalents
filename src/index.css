@@ -1,14 +1,20 @@
+@import './tokens.css';
+
 :root {
-  --color-bg: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-text: #1a1d23;
-  --color-muted: #6b7280;
-  --color-border: #d8dbe0;
-  --color-primary: #e8632c;
-  --color-primary-dark: #c4501f;
-  --color-selected: #fdece2;
-  --color-danger: #c92a2a;
-  --radius: 14px;
+  /* App-local semantic aliases onto the Sunrise tokens. */
+  --color-bg: var(--sr-color-canvas);
+  --color-surface: var(--sr-color-surface);
+  --color-text: var(--sr-color-text);
+  --color-border: var(--sr-color-border);
+  --color-primary: var(--sr-color-brand);
+  --color-primary-disabled: var(--sr-sunrise-red-soft);
+  --color-selected: var(--sr-color-brand-subtle);
+  --color-danger: var(--sr-color-brand);
+  /* Light Black Light (#989899) is brand-official but fails WCAG AA at the
+     small caption/meta sizes used here — accessibility outranks the literal
+     token per the brand guide's own conflict order, so this mid-tone stands
+     in for secondary/meta text specifically. */
+  --color-muted: #6b6b6c;
   color-scheme: light;
 }
 
@@ -24,7 +30,7 @@ body,
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sr-font-family);
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-tap-highlight-color: transparent;
@@ -39,11 +45,148 @@ select {
   color: inherit;
 }
 
-.app-shell {
-  min-height: 100%;
+:focus-visible {
+  outline: 2px solid var(--sr-sunrise-red);
+  outline-offset: 2px;
+}
+
+/* Rounded controls get a box-shadow ring instead of the hard outline above —
+   outline doesn't follow border-radius in every browser, which shows up as
+   a straight red line poking out past the rounded corners. */
+.btn:focus-visible,
+.rating-option:focus-visible,
+.bool-option:focus-visible,
+.pill-option:focus-visible {
+  outline: none;
+  box-shadow: var(--sr-focus-ring);
+}
+
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: var(--color-surface);
+  cursor: pointer;
+  animation: splash-fade-in 200ms var(--sr-ease-standard) both;
+}
+
+.splash-screen.splash-exiting {
+  animation: splash-fade-out 350ms var(--sr-ease-standard) both;
+}
+
+/* The circle mark rising up from behind a horizon line, like an actual
+   sunrise. Uses the standalone mark (same asset as the favicon) for the
+   motion, then the real horizontal logo (unaltered, mark+wordmark together)
+   settles in afterward as the actual brand identification. */
+.splash-sun-frame {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  overflow: hidden;
+}
+
+.splash-sun {
+  position: absolute;
+  left: 50%;
+  bottom: -115px;
+  width: 110px;
+  height: 110px;
+  margin-left: -55px;
+  animation: splash-sunrise 650ms var(--sr-ease-standard) both;
+}
+
+/* Shows the real "sunrise" wordmark from the unaltered vertical logo file —
+   cropped via CSS to just its lower slice (mark + gap sit above the crop
+   window and are simply not visible) rather than editing the SVG itself.
+   Only the standalone circle above animates; this settles in as a normal
+   fade/rise like the rest of the static content. */
+.splash-wordmark-crop {
+  width: 147px;
+  height: 34px;
+  overflow: hidden;
+  position: relative;
+  animation: splash-rise 500ms var(--sr-ease-standard) 550ms both;
+}
+
+.splash-wordmark-img {
+  position: absolute;
+  top: -97px;
+  left: 0;
+  width: 147px;
+  height: 131px;
+}
+
+.splash-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: var(--sr-font-bold);
+  color: var(--color-text);
+  letter-spacing: var(--sr-tracking-display-sm);
+  animation: splash-rise 500ms var(--sr-ease-standard) 700ms both;
+}
+
+.splash-bar {
+  width: 64px;
+  height: 4px;
+  border-radius: var(--sr-radius-pill);
+  background: var(--sr-ruby-glow);
+  animation: splash-rise 500ms var(--sr-ease-standard) 850ms both;
+}
+
+@keyframes splash-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-sunrise {
+  from {
+    bottom: -115px;
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    bottom: 20px;
+    opacity: 1;
+  }
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 24px 16px 64px;
 }
 
@@ -51,25 +194,106 @@ select {
   width: 100%;
   max-width: 720px;
   background: var(--color-surface);
-  border-radius: var(--radius);
+  border-radius: var(--sr-radius-card);
   border: 1px solid var(--color-border);
+  box-shadow: var(--sr-shadow-surface);
   padding: 28px;
+}
+
+/* Wider than the default reading-width card — used for the overview screen
+   so the Lernende card grid has room to actually be a grid. */
+.card-wide {
+  max-width: 1040px;
 }
 
 h1 {
   font-size: 1.4rem;
   margin: 0 0 4px;
+  font-weight: var(--sr-font-bold);
+  letter-spacing: var(--sr-tracking-display-sm);
+}
+
+.brand-logo {
+  height: 30px;
+  width: auto;
+  display: block;
+  margin-bottom: 14px;
 }
 
 h2 {
   font-size: 1.15rem;
   margin: 0 0 20px;
+  font-weight: var(--sr-font-bold);
 }
 
 .subtitle {
   color: var(--color-muted);
   margin: 0 0 24px;
   font-size: 0.95rem;
+  line-height: var(--sr-leading-body-brand);
+}
+
+.section-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: var(--sr-font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin-bottom: 10px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0 auto 18px;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-pill);
+  background: var(--color-bg);
+}
+
+.search-bar:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--sr-focus-ring);
+}
+
+.search-icon {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  opacity: 0.7;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 10px 0;
+  font-size: 1rem;
+}
+
+.search-input:focus-visible {
+  outline: none;
+}
+
+.search-clear {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--sr-radius-pill);
+  background: var(--color-border);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: var(--color-selected);
+  color: var(--color-primary);
 }
 
 .field {
@@ -79,25 +303,196 @@ h2 {
 .field label,
 .field-label {
   display: block;
-  font-weight: 600;
+  font-weight: var(--sr-font-bold);
   margin-bottom: 8px;
 }
 
+.text-or-ink-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.text-or-ink-label {
+  font-weight: var(--sr-font-bold);
+}
+
+.mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-pill);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mode-toggle-btn {
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  padding: 8px 14px;
+  min-height: 36px;
+  font-size: 0.8rem;
+  font-weight: var(--sr-font-bold);
+  cursor: pointer;
+}
+
+.mode-toggle-compact .mode-toggle-btn {
+  padding: 4px 10px;
+  min-height: 28px;
+  font-size: 0.85rem;
+}
+
+.mode-toggle-btn[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--sr-ice-white);
+}
+
 .field input[type='text'],
-.field input[type='date'],
 .field input[type='password'],
 .field textarea {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--sr-radius-control);
   background: var(--color-bg);
   font-size: 1rem;
+}
+
+.field input[type='text']:focus-visible,
+.field input[type='password']:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--sr-focus-ring);
+  border-color: var(--sr-sunrise-red);
 }
 
 .field textarea {
   min-height: 100px;
   resize: vertical;
+}
+
+/* DatePicker — custom-built since a native <input type="date">'s calendar
+   popup is OS/browser chrome and can't be styled at all (especially on iOS
+   Safari, the target platform). */
+.date-picker {
+  position: relative;
+}
+
+.date-picker-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  min-height: 52px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-control);
+  background: var(--color-bg);
+  font-size: 1rem;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.date-picker-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 300px;
+  max-width: 90vw;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-card);
+  box-shadow: var(--sr-shadow-surface);
+  padding: 16px;
+}
+
+.date-picker-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.date-picker-nav-btn {
+  border: none;
+  background: var(--color-bg);
+  color: var(--color-text);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sr-radius-pill);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.date-picker-nav-btn:hover {
+  background: var(--color-selected);
+  color: var(--color-primary);
+}
+
+.date-picker-month-label {
+  font-weight: var(--sr-font-bold);
+}
+
+.date-picker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+
+.date-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.date-picker-day {
+  aspect-ratio: 1;
+  min-height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: var(--sr-radius-pill);
+  font-size: 0.9rem;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.date-picker-day:hover {
+  background: var(--color-bg);
+}
+
+.date-picker-day.is-today {
+  font-weight: var(--sr-font-bold);
+  color: var(--color-primary);
+}
+
+.date-picker-day.is-selected {
+  background: var(--color-primary);
+  color: var(--sr-ice-white);
+}
+
+.date-picker-today-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-control);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: var(--sr-font-bold);
+  cursor: pointer;
+}
+
+.date-picker-today-btn:hover {
+  background: var(--color-selected);
+  color: var(--color-primary);
 }
 
 /* RatingInput */
@@ -114,15 +509,22 @@ h2 {
   gap: 4px;
   padding: 14px 6px;
   min-height: 72px;
-  border-radius: 12px;
+  border-radius: var(--sr-radius-control);
   border: 2px solid var(--color-border);
   background: var(--color-bg);
   cursor: pointer;
+  transition: border-color var(--sr-motion-fast) var(--sr-ease-standard);
 }
 
-.rating-option .emoji {
-  font-size: 1.8rem;
-  line-height: 1;
+.rating-option:hover {
+  border-color: var(--sr-light-black-light);
+}
+
+.rating-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-muted);
+  transition: color var(--sr-motion-fast) var(--sr-ease-standard);
 }
 
 .rating-option .rating-text {
@@ -136,6 +538,75 @@ h2 {
   background: var(--color-selected);
 }
 
+.rating-option[aria-pressed='true'] .rating-icon {
+  color: var(--color-primary);
+}
+
+.rating-note-toggle {
+  border: none;
+  background: none;
+  padding: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.rating-note-toggle:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.rating-note-wrap {
+  margin-top: 10px;
+}
+
+.rating-note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.rating-note-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-note-label {
+  font-size: 0.8rem;
+  font-weight: var(--sr-font-bold);
+  color: var(--color-muted);
+}
+
+.rating-note-close {
+  border: none;
+  background: none;
+  padding: 2px 8px;
+  border-radius: var(--sr-radius-pill);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.rating-note-close:hover {
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+.rating-note {
+  width: 100%;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-control);
+  background: var(--color-bg);
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
 /* Yes/No toggle */
 .bool-options {
   display: grid;
@@ -146,17 +617,22 @@ h2 {
 .bool-option {
   padding: 16px;
   min-height: 56px;
-  border-radius: 12px;
+  border-radius: var(--sr-radius-control);
   border: 2px solid var(--color-border);
   background: var(--color-bg);
-  font-weight: 600;
+  font-weight: var(--sr-font-bold);
   cursor: pointer;
+  transition: border-color var(--sr-motion-fast) var(--sr-ease-standard);
+}
+
+.bool-option:hover {
+  border-color: var(--sr-light-black-light);
 }
 
 .bool-option[aria-pressed='true'] {
   border-color: var(--color-primary);
   background: var(--color-selected);
-  color: var(--color-primary-dark);
+  color: var(--color-primary);
 }
 
 /* Choice pills, e.g. parents status, team role */
@@ -168,17 +644,22 @@ h2 {
 
 .pill-option {
   padding: 12px 18px;
-  border-radius: 999px;
+  border-radius: var(--sr-radius-pill);
   border: 2px solid var(--color-border);
   background: var(--color-bg);
-  font-weight: 600;
+  font-weight: var(--sr-font-bold);
   cursor: pointer;
+  transition: border-color var(--sr-motion-fast) var(--sr-ease-standard);
+}
+
+.pill-option:hover {
+  border-color: var(--sr-light-black-light);
 }
 
 .pill-option[aria-pressed='true'] {
   border-color: var(--color-primary);
   background: var(--color-selected);
-  color: var(--color-primary-dark);
+  color: var(--color-primary);
 }
 
 /* InkCanvas */
@@ -187,7 +668,7 @@ h2 {
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 2px dashed var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--sr-radius-control);
   overflow: hidden;
   background: var(--color-surface);
   touch-action: none;
@@ -201,12 +682,29 @@ h2 {
   touch-action: none;
 }
 
-.ink-gridlines {
-  position: absolute;
-  inset: 0;
+.curve-wrap {
+  width: 100%;
+  aspect-ratio: 640 / 280;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--sr-radius-control);
+  background: var(--color-surface);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.curve-svg {
+  display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+}
+
+.curve-svg text {
+  font-family: var(--sr-font-family);
+  user-select: none;
+}
+
+.curve-cell:hover {
+  fill: var(--color-selected);
 }
 
 .ink-toolbar {
@@ -219,22 +717,52 @@ h2 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 24px;
-  min-height: 52px;
-  border-radius: 12px;
+  gap: 4px;
+  padding: 11px 24px;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--sr-radius-control);
   border: none;
-  font-weight: 600;
+  font-weight: var(--sr-font-bold);
   font-size: 1rem;
   cursor: pointer;
+  transition:
+    filter var(--sr-motion-fast) var(--sr-ease-standard),
+    background-color var(--sr-motion-fast) var(--sr-ease-standard),
+    transform var(--sr-motion-fast) var(--sr-ease-standard),
+    box-shadow var(--sr-motion-fast) var(--sr-ease-standard);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgb(31 31 31 / 0.16);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .btn-primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--sr-ice-white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(0.92);
 }
 
 .btn-primary:disabled {
-  background: #f0b696;
+  background: var(--color-primary-disabled);
   cursor: not-allowed;
 }
 
@@ -244,32 +772,176 @@ h2 {
   color: var(--color-text);
 }
 
+.btn-secondary:hover {
+  background: var(--sr-light-black-soft);
+}
+
 .btn-ghost {
   background: transparent;
   border: 1px solid var(--color-border);
   color: var(--color-muted);
 }
 
+.btn-ghost:hover {
+  background: var(--color-bg);
+}
+
+/* Löschen-style buttons: solid red at rest, not just on hover — iPad has no
+   hover state, so the "this deletes something" cue has to be visible up
+   front. .btn chained in so it beats .btn-ghost/.btn-secondary's own rule
+   regardless of which base variant is used. */
+.btn.btn-danger-fill {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--sr-ice-white);
+}
+
+.btn.btn-danger-fill:hover {
+  filter: brightness(0.92);
+}
+
+/* Bearbeiten-style buttons: Ruby Glow at rest. box-shadow explicitly
+   cleared — the generic dark .btn:hover shadow sitting directly under a
+   saturated red/orange gradient was reading as a hard red line at the
+   bottom edge. */
+.btn.btn-glow-fill {
+  background: var(--sr-ruby-glow);
+  border-color: transparent;
+  color: var(--sr-ice-white);
+  box-shadow: none;
+}
+
+.btn.btn-glow-fill:hover {
+  filter: brightness(0.95);
+}
+
+/* Outlined, not solid-fill, so it reads distinctly from the solid-red
+   btn-primary — destructive actions must not be visually confused with the
+   normal primary action. */
+.btn-danger {
+  background: transparent;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn-danger:hover {
+  background: var(--color-selected);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(31 31 31 / 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--sr-radius-card);
+  padding: 24px;
+  box-shadow: var(--sr-shadow-surface);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: var(--sr-font-bold);
+}
+
+.modal-message {
+  margin: 0 0 20px;
+  color: var(--color-text);
+  line-height: var(--sr-leading-body-brand);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .wizard-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 32px;
 }
 
-.progress-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-border);
+/* Clickable stepper — every step is reachable directly, not just via
+   Weiter/Zurück one at a time. */
+.step-nav {
+  display: flex;
   margin-bottom: 20px;
-  overflow: hidden;
 }
 
-.progress-fill {
-  height: 100%;
+.step-nav-item {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.step-nav-item:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-border);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.step-nav-item.is-done:not(:first-child)::before,
+.step-nav-item.is-active:not(:first-child)::before {
   background: var(--color-primary);
-  transition: width 0.2s ease;
+}
+
+.step-nav-circle {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  border-radius: var(--sr-radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: var(--sr-font-bold);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-muted);
+  transition:
+    background-color var(--sr-motion-fast) var(--sr-ease-standard),
+    border-color var(--sr-motion-fast) var(--sr-ease-standard),
+    color var(--sr-motion-fast) var(--sr-ease-standard);
+}
+
+.step-nav-item.is-done .step-nav-circle {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--sr-ice-white);
+}
+
+.step-nav-item.is-active .step-nav-circle {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .step-label {
@@ -284,17 +956,539 @@ h2 {
   margin-top: 8px;
 }
 
-.login-shell {
-  min-height: 100%;
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--sr-radius-pill);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.view-toggle-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--sr-radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
 }
 
-.success-shell {
+.view-toggle-btn.is-active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: 0 2px 6px rgb(31 31 31 / 0.12);
+}
+
+.view-toggle-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.sort-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--sr-radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: var(--sr-font-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sort-toggle-btn.is-active {
+  background: var(--color-selected);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Swipeable, one-Lernende-at-a-time carousel — native horizontal scroll
+   with scroll-snap so touch swipe works for free on iPad, no gesture
+   library needed. */
+.assessment-carousel-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.assessment-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* left/right padding leaves room for the next/previous card to peek in,
+     scaled down and blurred, instead of being fully off-screen */
+  padding: 14px 9% 22px;
+}
+
+.assessment-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.assessment-card-slide {
+  flex: 0 0 82%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transform-origin: center;
+  will-change: transform, filter, opacity;
+}
+
+.assessment-card-slide + .assessment-card-slide {
+  margin-left: 14px;
+}
+
+.carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.carousel-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sr-radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.carousel-nav-btn:hover:not(:disabled) {
+  background: var(--color-selected);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.carousel-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.carousel-position {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
   text-align: center;
-  padding: 40px 20px;
+}
+
+/* Grid ("Listen") view: fixed 3-per-row instead of one swipeable card at a
+   time — same .assessment-card, just laid out flat with no scroll-snap or
+   coverflow motion. */
+.assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.assessment-grid-item .assessment-card {
+  height: 100%;
+}
+
+/* Three columns leaves each card noticeably narrower than the single-card
+   carousel view, so the Exportieren/Bearbeiten/Löschen row needs to be
+   tighter here to keep every label on one line (see .btn's overflow
+   safety-net below for the case where a card gets narrower still). */
+.assessment-grid .assessment-actions {
+  gap: 6px;
+}
+
+.assessment-grid .assessment-actions .btn {
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 0.76rem;
+}
+
+/* Deliberately not styled like a plain bordered box (buttons, .card, etc.)
+   — a Ruby Glow top edge, a floating shadow, bigger radius, and an avatar
+   badge give it its own identity as "a person", not another container. */
+.assessment-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: var(--sr-radius-feature);
+  background: var(--color-surface);
+  padding: 26px 22px 20px;
+  box-shadow: 0 14px 32px rgb(31 31 31 / 0.12);
+}
+
+.assessment-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  border-radius: var(--sr-radius-feature) var(--sr-radius-feature) 0 0;
+  background: var(--sr-ruby-glow);
+}
+
+.assessment-info {
+  cursor: pointer;
+}
+
+.assessment-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.assessment-card-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--sr-radius-pill);
+  background: var(--color-selected);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--sr-font-bold);
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.assessment-name {
+  font-weight: var(--sr-font-bold);
+  font-size: 1.2rem;
+}
+
+.assessment-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.assessment-card-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.assessment-card-field-label {
+  color: var(--color-muted);
+  flex-shrink: 0;
+}
+
+.expiry-value {
+  color: var(--color-primary);
+  font-weight: var(--sr-font-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.assessment-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.assessment-actions .btn {
+  flex: 1;
+  min-width: 0;
+  padding-left: 8px;
+  padding-right: 8px;
+  font-size: 0.88rem;
+}
+
+.assessment-actions .export-menu {
+  flex: 1;
+}
+
+.assessment-actions .export-menu .btn {
+  width: 100%;
+}
+
+.export-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.export-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-card);
+  box-shadow: var(--sr-shadow-surface);
+  overflow: hidden;
+  z-index: 20;
+}
+
+.export-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  min-height: 48px;
+  border: none;
+  background: var(--color-surface);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.export-menu-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.export-menu-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.export-menu-item:hover,
+.export-menu-item:focus-visible {
+  background: var(--color-bg);
+}
+
+.export-menu-item + .export-menu-item {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Ruby Glow brand moment: the one deliberate high-impact treatment in the
+   app, reserved for the final-confirmation screen per the brand guide's
+   "optional Ruby Glow on intro or final confirmation only" rule for
+   multi-step forms. Overrides .card directly rather than nesting/negative-
+   margining so there's no separate outer frame around the gradient. */
+.card.success-shell {
+  text-align: center;
+  padding: 48px 28px;
+  background: var(--sr-ruby-glow);
+  color: var(--sr-ice-white);
+  border: none;
+  box-shadow: none;
+}
+
+.success-shell .subtitle {
+  color: rgb(255 255 255 / 0.92);
+}
+
+.success-shell .btn-primary {
+  background: var(--sr-ice-white);
+  color: var(--sr-sunrise-red);
+}
+
+.success-shell .btn-secondary,
+.success-shell .export-menu .btn-ghost {
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  color: var(--sr-ice-white);
+}
+
+.detail-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.detail-stats-toggle {
+  flex-shrink: 0;
+}
+
+.detail-stats-toggle.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--sr-ice-white);
+}
+
+.suitability {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suitability-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.suitability-percent {
+  font-size: 2.4rem;
+  font-weight: var(--sr-font-bold);
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.suitability-label {
+  font-size: 1.1rem;
+  font-weight: var(--sr-font-bold);
+  color: var(--color-primary);
+}
+
+.stats-overall-label {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.donut-chart {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 160px;
+}
+
+.donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.donut-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--sr-radius-pill);
+  flex-shrink: 0;
+}
+
+.donut-legend-label {
+  flex: 1;
+}
+
+.donut-legend-count {
+  font-weight: var(--sr-font-bold);
+  color: var(--color-text);
+}
+
+.stats-bar-row {
+  margin-bottom: 14px;
+}
+
+.stats-bar-row:last-child {
+  margin-bottom: 0;
+}
+
+.stats-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.stats-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--sr-radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.stats-bar-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--sr-radius-pill);
+  transition: width var(--sr-motion-standard) var(--sr-ease-standard);
+}
+
+.stats-bar-track.suitability-track {
+  height: 16px;
+}
+
+.detail-block {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-block:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.detail-block h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  margin: 0 0 10px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 0.98rem;
+}
+
+.detail-rating-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--sr-font-bold);
+}
+
+.detail-rating-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  /* No color of its own — inherits from .detail-rating-value's inline
+     scoreToColor() so the icon and the "X/4" text always match. */
+  color: inherit;
+}
+
+.detail-row-label {
+  color: var(--color-muted);
+}
+
+.detail-note {
+  font-size: 0.95rem;
+  white-space: pre-wrap;
+  margin: 8px 0 0;
+}
+
+.detail-note-indent {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin: -2px 0 8px;
+  font-style: italic;
+}
+
+.detail-ink {
+  width: 100%;
+  max-width: 500px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--sr-radius-control);
+  margin-top: 6px;
 }
 
 .success-icon {

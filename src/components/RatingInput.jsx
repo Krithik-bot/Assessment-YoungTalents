@@ -1,6 +1,20 @@
+import { useState } from 'react'
 import { RATING_OPTIONS } from '../lib/constants.js'
+import { isInkValue } from '../lib/format.js'
+import { ModeToggle } from './TextOrInkField.jsx'
+import InkCanvas from './InkCanvas.jsx'
+import { RatingIcon } from './RatingIcons.jsx'
 
-export default function RatingInput({ label, value, onChange }) {
+export default function RatingInput({ label, value, onChange, note, onNoteChange }) {
+  const [showNote, setShowNote] = useState(Boolean(note))
+  const [noteMode, setNoteMode] = useState(() => (isInkValue(note) ? 'write' : 'type'))
+
+  const switchNoteMode = (next) => {
+    if (next === noteMode) return
+    setNoteMode(next)
+    onNoteChange('')
+  }
+
   return (
     <div className="field">
       <span className="field-label">{label}</span>
@@ -11,13 +25,46 @@ export default function RatingInput({ label, value, onChange }) {
             type="button"
             className="rating-option"
             aria-pressed={value === option.value}
-            onClick={() => onChange(option.value)}
+            onClick={() => onChange(value === option.value ? null : option.value)}
           >
-            <span className="emoji">{option.emoji}</span>
+            <RatingIcon value={option.value} className="rating-icon" />
             <span className="rating-text">{option.label}</span>
           </button>
         ))}
       </div>
+      {onNoteChange &&
+        (showNote ? (
+          <div className="rating-note-wrap">
+            <div className="rating-note-header">
+              <span className="rating-note-label">Bemerkung</span>
+              <div className="rating-note-header-actions">
+                <ModeToggle mode={noteMode} onChange={switchNoteMode} compact />
+                <button
+                  type="button"
+                  className="rating-note-close"
+                  onClick={() => setShowNote(false)}
+                  aria-label="Bemerkung minimieren"
+                >
+                  Minimieren
+                </button>
+              </div>
+            </div>
+            {noteMode === 'type' ? (
+              <textarea
+                className="rating-note"
+                placeholder="Bemerkung (optional)"
+                value={note || ''}
+                onChange={(e) => onNoteChange(e.target.value)}
+              />
+            ) : (
+              <InkCanvas value={isInkValue(note) ? note : ''} onChange={onNoteChange} />
+            )}
+          </div>
+        ) : (
+          <button type="button" className="rating-note-toggle" onClick={() => setShowNote(true)}>
+            + Bemerkung
+          </button>
+        ))}
     </div>
   )
 }

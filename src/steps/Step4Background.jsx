@@ -1,4 +1,5 @@
 import { PillInput } from '../components/RatingInput.jsx'
+import TextOrInkField from '../components/TextOrInkField.jsx'
 import { PARENTS_STATUS_OPTIONS, LIVES_WITH_OPTIONS } from '../lib/constants.js'
 
 export default function Step4Background({ values, setField }) {
@@ -17,18 +18,11 @@ export default function Step4Background({ values, setField }) {
         options={LIVES_WITH_OPTIONS}
         onChange={(v) => setField('lives_with', v)}
       />
-      <div className="field">
-        <label htmlFor="hobbies">Hobby / Geschwister / Diverses</label>
-        <textarea
-          id="hobbies"
-          value={values.hobbies_siblings_notes}
-          onChange={(e) => setField('hobbies_siblings_notes', e.target.value)}
-        />
-      </div>
+      <TextOrInkField
+        label="Hobby / Geschwister / Diverses"
+        value={values.hobbies_siblings_notes}
+        onChange={(v) => setField('hobbies_siblings_notes', v)}
+      />
     </div>
   )
-}
-
-export function isStep4Valid(values) {
-  return values.parents_status !== '' && values.lives_with !== ''
 }
