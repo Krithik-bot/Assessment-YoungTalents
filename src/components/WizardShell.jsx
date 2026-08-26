@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { saveAssessment, updateAssessment } from '../lib/db.js'
-import { exportAssessmentJSON, exportAssessmentCSV } from '../lib/export.js'
+import { exportAssessmentJSON, exportAssessmentXLSX } from '../lib/export.js'
 import { exportAssessmentPDF } from '../lib/pdf.js'
 import { candidateName } from '../lib/format.js'
 import { EMPTY_ASSESSMENT } from '../lib/constants.js'
@@ -102,7 +102,7 @@ export default function WizardShell({ onDone, editRecord = null }) {
               options={[
                 { label: 'Als Dokument (PDF)', icon: <DocIcon />, onSelect: () => exportAssessmentPDF(savedRecord) },
                 { label: 'Als JSON', icon: <JsonIcon />, onSelect: () => exportAssessmentJSON(savedRecord) },
-                { label: 'Als XLS', icon: <XlsIcon />, onSelect: () => exportAssessmentCSV(savedRecord) },
+                { label: 'Als XLS', icon: <XlsIcon />, onSelect: () => exportAssessmentXLSX(savedRecord) },
               ]}
             />
             <button type="button" className="btn btn-primary" onClick={onDone}>

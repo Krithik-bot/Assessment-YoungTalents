@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ratingLabel, boolLabel, teamRoleLabel, isInkValue, candidateName } from '../lib/format.js'
-import { exportAssessmentJSON, exportAssessmentCSV } from '../lib/export.js'
+import { exportAssessmentJSON, exportAssessmentXLSX } from '../lib/export.js'
 import { exportAssessmentPDF } from '../lib/pdf.js'
 import ExportMenu from './ExportMenu.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
@@ -63,7 +63,7 @@ export default function AssessmentDetail({ record, onBack, onEdit, onDelete }) {
             options={[
               { label: 'Als Dokument (PDF)', icon: <DocIcon />, onSelect: () => exportAssessmentPDF(record) },
               { label: 'Als JSON', icon: <JsonIcon />, onSelect: () => exportAssessmentJSON(record) },
-              { label: 'Als XLS', icon: <XlsIcon />, onSelect: () => exportAssessmentCSV(record) },
+              { label: 'Als XLS', icon: <XlsIcon />, onSelect: () => exportAssessmentXLSX(record) },
             ]}
           />
           <button type="button" className="btn btn-secondary btn-glow-fill" onClick={onEdit}>

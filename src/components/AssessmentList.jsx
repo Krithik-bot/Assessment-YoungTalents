@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAllAssessments, deleteAssessment, importAssessments, purgeExpired, RETENTION_MS } from '../lib/db.js'
-import { exportAssessmentJSON, exportAssessmentCSV, exportAllJSON, exportAllCSV } from '../lib/export.js'
+import { exportAssessmentJSON, exportAssessmentXLSX, exportAllJSON, exportAllXLSX } from '../lib/export.js'
 import { exportAssessmentPDF, exportAllPDF } from '../lib/pdf.js'
 import { parseImportFiles } from '../lib/import.js'
 import { candidateName } from '../lib/format.js'
@@ -72,7 +72,7 @@ function LernendeCard({ record: r, onOpenDetail, onEdit, onDeleteRequest }) {
           options={[
             { label: 'Als Dokument (PDF)', icon: <DocIcon />, onSelect: () => exportAssessmentPDF(r) },
             { label: 'Als JSON', icon: <JsonIcon />, onSelect: () => exportAssessmentJSON(r) },
-            { label: 'Als XLS', icon: <XlsIcon />, onSelect: () => exportAssessmentCSV(r) },
+            { label: 'Als XLS', icon: <XlsIcon />, onSelect: () => exportAssessmentXLSX(r) },
           ]}
         />
         <button type="button" className="btn btn-ghost btn-glow-fill" onClick={() => onEdit(r)}>
@@ -365,7 +365,7 @@ export default function AssessmentList({ onStartNew, onOpenDetail, onEdit }) {
           <>
             <span className="section-label">Alle Bewertungen exportieren</span>
             <div style={{ display: 'flex', gap: 10, marginBottom: 28, flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-secondary" onClick={() => exportAllCSV(records)}>
+              <button type="button" className="btn btn-secondary" onClick={() => exportAllXLSX(records)}>
                 <XlsIcon className="btn-icon" /> Alle als XLS
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => exportAllJSON(records)}>

@@ -3,6 +3,7 @@ import SplashScreen from './components/SplashScreen.jsx'
 import WizardShell from './components/WizardShell.jsx'
 import AssessmentList from './components/AssessmentList.jsx'
 import AssessmentDetail from './components/AssessmentDetail.jsx'
+import HelpButton from './components/HelpButton.jsx'
 import { deleteAssessment } from './lib/db.js'
 
 export default function App() {
@@ -40,19 +41,32 @@ export default function App() {
   }
 
   if (view === 'wizard') {
-    return <WizardShell editRecord={activeRecord} onDone={goToList} />
+    return (
+      <>
+        <WizardShell editRecord={activeRecord} onDone={goToList} />
+        <HelpButton />
+      </>
+    )
   }
 
   if (view === 'detail' && activeRecord) {
     return (
-      <AssessmentDetail
-        record={activeRecord}
-        onBack={goToList}
-        onEdit={() => openEdit(activeRecord)}
-        onDelete={handleDeleteFromDetail}
-      />
+      <>
+        <AssessmentDetail
+          record={activeRecord}
+          onBack={goToList}
+          onEdit={() => openEdit(activeRecord)}
+          onDelete={handleDeleteFromDetail}
+        />
+        <HelpButton />
+      </>
     )
   }
 
-  return <AssessmentList onStartNew={openNew} onOpenDetail={openDetail} onEdit={openEdit} />
+  return (
+    <>
+      <AssessmentList onStartNew={openNew} onOpenDetail={openDetail} onEdit={openEdit} />
+      <HelpButton />
+    </>
+  )
 }

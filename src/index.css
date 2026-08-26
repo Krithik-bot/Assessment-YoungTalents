@@ -352,6 +352,7 @@ h2 {
 
 .field input[type='text'],
 .field input[type='password'],
+.field input[type='email'],
 .field textarea {
   width: 100%;
   padding: 14px 16px;
@@ -363,6 +364,7 @@ h2 {
 
 .field input[type='text']:focus-visible,
 .field input[type='password']:focus-visible,
+.field input[type='email']:focus-visible,
 .field textarea:focus-visible {
   outline: none;
   box-shadow: var(--sr-focus-ring);
@@ -828,6 +830,33 @@ h2 {
   background: var(--color-selected);
 }
 
+.help-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--sr-radius-pill);
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  box-shadow: 0 6px 18px rgb(31 31 31 / 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 60;
+}
+
+.help-fab:hover {
+  color: var(--color-primary);
+}
+
+.help-fab-icon {
+  width: 24px;
+  height: 24px;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -836,7 +865,10 @@ h2 {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 50;
+  /* Above the Lernende carousel's coverflow z-index (up to 100 on the
+     centered slide, see updateCardVisuals) and the export dropdown (1000) —
+     a modal must always end up on top of everything else. */
+  z-index: 2000;
 }
 
 .modal-card {
@@ -1234,7 +1266,12 @@ h2 {
   border-radius: var(--sr-radius-card);
   box-shadow: var(--sr-shadow-surface);
   overflow: hidden;
-  z-index: 20;
+  /* The Lernende carousel's coverflow effect sets inline z-index up to 100
+     on the centered card's slide (see updateCardVisuals in AssessmentList.jsx)
+     to layer it above its blurred neighbors. This menu is portaled to
+     <body>, outside that stacking context, but with too low a z-index it
+     still lost to that slide and rendered partially underneath the card. */
+  z-index: 1000;
 }
 
 .export-menu-item {
